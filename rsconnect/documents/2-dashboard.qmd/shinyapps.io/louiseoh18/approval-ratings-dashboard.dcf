@@ -1,0 +1,14 @@
+name: approval-ratings-dashboard
+title: approval-ratings-dashboard
+username: louiseoh18
+account: louiseoh18
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16335119
+bundleId: 11343507
+url: https://louiseoh18.shinyapps.io/approval-ratings-dashboard/
+version: 1
+quarto_version: 1.4.552
+quarto_engines: knitr
+asMultiple: FALSE
+asStatic: FALSE

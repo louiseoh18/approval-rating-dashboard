@@ -1,0 +1,159 @@
+---
+title: "Executive Economics: An Interactive Dashboard for U.S. Presidential Approval Ratings"
+subtitle: |
+  | Documentation
+author:
+  - name: Team Gold MagiKarp
+date: today
+
+format:
+  pdf:
+    toc: true
+    toc-location: body
+    embed-resources: true
+    
+execute:
+  echo: false
+  warning: false
+  message: false
+
+from: markdown+emoji
+---
+
+::: {.callout-tip icon="false"}
+## Github Repo Link
+
+[Approval Rating Dashboard GitHub Repo](https://github.com/louiseoh18/approval-rating-dashboard.git)
+:::
+
+\pagebreak
+
+### Project Overview
+
+**Executive Economics** is an interactive dashboard designed to explore the historical approval ratings of U.S. presidents in relation to economic indicators. The project aims to provide a user-friendly interface for visualizing presidential approval trends, comparing the performance of different presidents, and modeling future approval ratings based on economic scenarios. By integrating historical data with predictive modeling, the dashboard allows users to investigate how economic and policy factors influence public perception over time, facilitating both exploration and analysis.
+
+### Objectives
+
+::: {.callout-tip icon="false"}
+## Question
+
+To what extent can a predictive model, using key economic indicators such as inflation and unemployment, accurately forecast near-term U.S. presidential approval ratings?
+:::
+
+The objective is to quantify how economic conditions influence public perception of a president, while also examining the lag between economic changes and shifts in approval. By integrating historical approval data with economic metrics, this project provides a framework for understanding both past trends and the potential drivers of future public opinion.
+
+To address this question, the dashboard is structured around three specific goals:
+
+1.  The **Historical Data** section visualizes approval rating trends alongside economic indicators to identify correlations and the timing of public responses to economic shifts.
+2.  The **Comparing Presidents** section allows evaluation of differences between two presidents’ approval trajectories, to provide context for how economic and political conditions may alter public sentiment across administrations.
+3.  The **Prediction and Modeling** section uses a simulation model to forecast approval ratings under both status quo and user-defined economic scenarios, to offer a forward-looking tool to explore “what-if” conditions and the proportional impact of economic changes on public perception.
+
+### Existing Work
+
+Past work on presidential approval is in two main areas. The first is public-facing data dashboards. The most famous was Nate Silver's (and later owned by ABC) FiveThirtyEight, which was a statistical product in itself. Its "work" was running a proprietary weighted-averaging model on polls, giving more credibility to pollsters with better historical accuracy. Other dashboards, like The Economist's approval tracker, RealClearPolitics, and Gallup's Presidential Job Approval Center, serve as aggregators or historical archives. These present demographic breakdowns or simple rolling averages to show how support differs by group and to track the most current trends.
+
+The second area is the academic statistical modeling that provides the blueprint for these predictions. This research, from pioneers like Edward Tufte and Ray Fair, established that approval is not random. It is overwhelmingly driven by the economy (like inflation and GDP growth). These models evolved to include other key, non-economic variables. For instance, John Mueller's work identified the “rally 'round the flag” effect (a temporary spike in approval after a crisis), while Alan Abramowitz's "Time for a Change" model quantified the predictable "erosion of support" that a president experiences over time.
+
+### Data
+
+The dashboard integrates multiple public data sources:
+
+-   Presidential Approval Ratings: Data from The American Presidency Project (Woolley & Peters, 2025) providing historical approval, disapproval, and unsure ratings.
+-   Economic Data:
+    -   Bureau of Labor Statistics (BLS) API for unemployment rate, consumer price index (inflation), total nonfarm employment (jobs), and average hourly earnings (BLS, 2016).
+    -   Bureau of Economic Analysis (BEA) API for GDP, government spending, disposable income, personal savings rate, corporate profits, and healthcare price index (BEA, 2025).
+
+Exploratory data analysis was done on the above, but also included the following which was ultimately not used in the final dashboard due to data frequency limitations:
+
+-   Census Data API for median household income, healthcare status, poverty (U.S. Census Bureau, 2025).
+-   American National Election Studies (ANES): time series survey data on political attitudes and behaviors (ANES, 2024).
+-   Additional Documentation: Guidance from tidycensus for using Census data efficiently (Walker & Herman, 2023).
+
+All data were cleaned, merged, and processed to align time frames across presidents and indicators, enabling robust visualizations and predictive modeling.
+
+### Modeling
+
+To forecast future approval ratings, we developed a recursive Random Forest regressor. Unlike linear models, this approach captures complex, non-linear interactions between economic indicators (e.g., inflation, unemployment) and public approval. To evaluate the reliability of this tool, we utilized a time-series split validation strategy, training the model on historical presidencies from 1948 to 2016 and reserving the 2017–2024 period for out-of-sample testing. When applied to this unseen validation set, the model achieved a Root Mean Square Error (RMSE) of 6.47%, indicating that our forecasts typically fell within approximately 6.5 percentage points of the actual approval rating. A subsequent analysis of variable importance confirmed that public opinion possesses significant momentum; the "Approval_Lag3" variable—representing the president's rating three months prior—was by far the most dominant predictor, suggesting that a president's current popularity is heavily anchored to their recent past. Following this autoregressive trend, "Months in Office" emerged as the second most critical factor, quantifying the "cost of ruling" or the natural erosion of support over time. Among the economic levers, metrics related to the labor market such as Job Growth and Unemployment proved to be stronger drivers of prediction accuracy than Inflation or Wage Growth, while the president’s political party was the least influential variable, implying that voters tend to penalize or reward economic outcomes regardless of party affiliation.
+
+### Tools
+
+The dashboard was developed using R, Shiny, and the tidyverse suite of packages. Visualization relied heavily on ggplot2, while reactive programming in Shiny allowed for interactivity such as selecting presidents, toggling economic indicators, and adjusting scenario sliders. The predictive modeling leveraged a random forest model trained on historical approval ratings and economic indicators to generate both status quo and custom forecasts.
+
+### Challenges
+
+Working with real-world data presented several obstacles throughout this project. Gathering economic, political, and historical information from multiple sources required substantial time, especially because each dataset came in a different structure, frequency, or format. Some indicators, such as those from the U.S. Census or ANES, were only available annually, making them unsuitable for tracking month-to-month changes and ultimately excluding them from our analysis. Additionally, our dataset was constrained by available approval ratings, meaning the earliest president we were able to include was Franklin D. Roosevelt during his third term in 1941.
+
+Data cleaning involved addressing missing values, aligning date formats, and verifying that each variable accurately reflected what it claimed to measure. In several cases, dates across sources were misaligned, requiring careful adjustment to maintain consistency. These issues highlight the broader challenge of working with large integrated datasets: the individuals who collect data are often different from those who analyze it, making it essential to understand definitions, maintain documentation, and avoid misinterpretation or bias.
+
+Developing clear visualizations required iterative decision-making about how best to represent long historical timelines and key political events. For example, we compared different design choices—such as linetype versus color—to distinguish approval and disapproval ratings effectively. 
+
+We also encountered significant challenges in predictive modeling. Specifically, recursive error propagation meant that small inaccuracies in the first month of a forecast compounded over the 18-month horizon. Additionally, we had to balance the model to prevent autoregressive dominance, where past approval ratings were so predictive that they drowned out the impact of economic changes. Finally, we learned the extrapolation limits of Random Forests; the model struggles to predict outcomes for extreme economic scenarios (e.g., 20% inflation) that fall outside the bounds of historical training data.
+
+### Dashboard Overview
+
+The Executive Economics interface is organized into a three-tab workflow designed to guide users from retrospective analysis to future forecasting. The layout prioritizes accessibility, placing high-level summaries and controls in a sidebar while dedicating the main view to interactive visualizations.
+
+1. **Retrospective Analysis:** The first two tabs focus on historical context, using synchronized timelines to overlay approval ratings directly onto economic trend lines, allowing users to visually spot correlations (e.g., a dip in approval matching a spike in inflation).
+
+2.  **Forward-Looking Simulation**: The final tab shifts from analysis to interaction, providing a "control room" interface where users can manipulate ten different economic levers to generate real-time predictive scenarios.
+
+### Functionality
+
+The dashboard is user-friendly and interactive, allowing users to explore presidential approval ratings alongside economic indicators using tools to select presidents, compare approval trends, and run “what-if” scenario simulations. Users can easily toggle between visualizations and customize inputs to analyze different scenarios.
+
+### Usability and Documentation
+
+The dashboard emphasizes ease of use with intuitive controls and clear visualizations suitable for beginners. All code and data are well-documented for easy understanding, reproducibility, and extended analyses. Instructions and tutorials guide users through each section of the dashboard.
+
+### Originality and Complexity
+
+The project uniquely integrates diverse datasets, including presidential approval ratings, economic indicators, and demographic data. Combining visualization, comparison, and predictive modeling showcases technical skill and analytical depth, while scenario forecasts provide a forward-looking perspective.
+
+### Limitations and Future Steps
+
+-   **Better real-time data**: Access to more up-to-date data would improve the accuracy and relevance of the dashboard’s visualizations and predictions. Incorporating real-time economic and approval data could make the tool more responsive to current events.
+-   **More functionalities**: Additional interactive features, such as filtering by specific events or economic conditions, could enhance user exploration. Integrating more visualization types, like heatmaps or correlation plots, would allow deeper insights.
+-   **Advanced predictive models**: Using more sophisticated models, such as time-series or machine learning ensembles, could improve forecast accuracy. Incorporating uncertainty estimates would also provide users with a clearer sense of confidence in predictions.
+-   **Customization for users**: User-specific settings and saved scenario profiles could make the tool more practical for repeated use. Tailoring the dashboard for different audiences, such as students, analysts, or policymakers, would also increase accessibility.
+
+### Product Demonstration
+
+- Link to our dashboard: https://msilva21-jh.shinyapps.io/2-dashboard/ 
+
+- Link to our codes: https://github.com/louiseoh18/project04-goldmagikarp.git
+
+Below are figures from the demo to show dashboard functionalities.
+
+*Figure 1. Historical Data tab of the dashboard.*
+
+![](images/historical_data.png)
+
+1.  Select a U.S. president you would like to examine.
+
+2.  The graph immediately below your selection will display all available approval ratings over the course of the president’s term(s). This graph also includes important historical events to give context to potential changes in ratings.
+
+3.  On the bottom graph, you can toggle between economic indicators which will display how those indicators changed over the course of the president’s term(s).
+
+4.  Since both the approval rating graph and indicator graph span the same time frame, you can directly compare the two.
+
+5.  A summary table and party affiliation banner are also provided to the left for reference.
+
+*Figure 2. Comparing Presidents tab of the dashboard.*
+
+![](images/comparing_presidents.png)
+
+1.  Select two or more U.S. presidents to compare their approval ratings.
+
+2.  The graphs below will display approval, disapproval, and unsure ratings respectively for all presidents over their time in office (measured in months).
+
+*Figure 3. Prediction Modeling tab of the dashboard.*
+
+![](images/prediction_modeling.png)
+
+1.  The graph displays our pre-trained model’s prediction for the current president’s approval rating for the next 6 months (status quo). This model was trained based on the historical approval ratings and economic indicators from the dashboard’s previous page.
+
+2.  The dotted blue line shows the status quo which is predicted approval rating assuming most recent economic data stays consistent indefinitely.
+
+3.  The red line shows the simulated prediction based on your own “what-if” scenarios. You can modify the economic indicators in the side panel to the left to see how each one may change the president’s approval rating.
+
+4.  You can see summaries of these predicted approval ratings in the right-most panels for the status quo and the simulation (6-month and long-term predictions).
